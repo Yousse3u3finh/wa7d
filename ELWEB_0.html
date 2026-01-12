@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A.I.RΘAD Dashboard</title>
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body {
+        margin: 0;
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+        color: #333;
+    }
+    /* Top notification bar */
+    .top-notification {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background-color: #3498db;
+        color: white;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        z-index: 9999;
+    }
+    /* Main dashboard container */
+    .dashboard {
+        max-width: 1100px;
+        margin: 80px auto 50px auto;
+        background: rgba(255,255,255,0.95);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        overflow-y: auto;
+        max-height: 85vh;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+    }
+    /* Grid for icons */
+    .icons-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .icon-card {
+        background: #f1f1f1;
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .icon-card:hover {
+        background: #d4f0f0;
+        transform: translateY(-5px);
+    }
+    .icon-card i {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        color: #3498db;
+    }
+    .icon-card span {
+        font-weight: bold;
+        text-align: center;
+        color: #2c3e50;
+    }
+    /* Panels for weather, ambulance, map */
+    .panels {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .panel {
+        flex: 1 1 300px;
+        background: #eef7f7;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: inset 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .panel h2 {
+        margin-top: 0;
+        color: #3498db;
+    }
+    .panel .status {
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-top: 10px;
+    }
+    /* Results container */
+    .results-container {
+        background: #f9f9f9;
+        border-radius: 15px;
+        padding: 20px;
+        max-height: 250px;
+        overflow-y: auto;
+        box-shadow: inset 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .result-item {
+        border-bottom: 1px solid #cce2e2;
+        padding: 10px 0;
+        font-size: 0.95em;
+    }
+    /* Button */
+    .btn {
+        display: block;
+        margin: 20px auto;
+        padding: 12px 20px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .btn:hover {
+        background-color: #2980b9;
+    }
+    /* Map placeholder */
+    #map {
+        height: 200px;
+        background: #d4f0f0;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #2c3e50;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="top-notification" id="topNotification">Welcome to A.I.RΘAD Dashboard!</div>
+
+<div class="dashboard">
+    <h1>A.I.RΘAD</h1>
+
+    <!-- Icon Grid -->
+    <div class="icons-grid">
+        <div class="icon-card" onclick="sendNotification('Shortest Route')">
+            <i class="fas fa-route"></i>
+            <span>Shortest Route</span>
+        </div>
+        <div class="icon-card" onclick="sendNotification('Weather Update')">
+            <i class="fas fa-cloud-sun"></i>
+            <span>Weather</span>
+        </div>
+        <div class="icon-card" onclick="sendNotification('Ambulance Alert')">
+            <i class="fas fa-ambulance"></i>
+            <span>Ambulance</span>
+        </div>
+        <div class="icon-card" onclick="sendNotification('Accident Alert')">
+            <i class="fas fa-car-crash"></i>
+            <span>Accident</span>
+        </div>
+        <div class="icon-card" onclick="sendNotification('Nearest Location')">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Nearest Location</span>
+        </div>
+        <div class="icon-card" onclick="sendNotification('Driver Communication')">
+            <i class="fas fa-wifi"></i>
+            <span>Communication</span>
+        </div>
+    </div>
+
+    <!-- Panels for Weather, Ambulance, Map -->
+    <div class="panels">
+        <div class="panel" id="weatherPanel">
+            <h2>Weather</h2>
+            <p>Current weather status: <span class="status" id="weatherStatus">Safe to go out</span></p>
+        </div>
+        <div class="panel" id="ambulancePanel">
+            <h2>Ambulance</h2>
+            <p>Status: <span class="status" id="ambulanceStatus">No ambulance passing</span></p>
+        </div>
+        <div class="panel" id="mapPanel">
+            <h2>Nearest Location</h2>
+            <div id="map">Nearest location: 2 km</div>
+        </div>
+    </div>
+
+    <!-- Enable Notifications -->
+    <button class="btn" onclick="requestNotificationPermission()">Enable Notifications</button>
+
+    <!-- Results container -->
+    <div class="results-container" id="results"></div>
+</div>
+
+<script>
+    const topNotification = document.getElementById('topNotification');
+    const resultsDiv = document.getElementById('results');
+
+    // Request permission for browser notifications
+    function requestNotificationPermission() {
+        if ("Notification" in window) {
+            Notification.requestPermission().then(permission => {
+                if(permission === "granted") {
+                    addResult("Notifications Enabled!");
+                    startNotifications();
+                } else {
+                    addResult("Notifications denied.");
+                }
+            });
+        } else {
+            alert("Your browser does not support notifications.");
+        }
+    }
+
+    // Add a message to the results container
+    function addResult(message) {
+        const div = document.createElement('div');
+        div.className = "result-item";
+        div.innerText = `${new Date().toLocaleTimeString()} - ${message}`;
+        resultsDiv.prepend(div);
+    }
+
+    // Send notification and update top bar and panels
+    function sendNotification(type) {
+        let message = "";
+        switch(type) {
+            case 'Shortest Route':
+                message = "Shortest and least congested route available.";
+                break;
+            case 'Weather Update':
+                message = "Weather is safe for travel.";
+                document.getElementById('weatherStatus').innerText = "Safe to go out";
+                break;
+            case 'Ambulance Alert':
+                message = "Ambulance passing nearby!";
+                document.getElementById('ambulanceStatus').innerText = "Ambulance passing!";
+                break;
+            case 'Accident Alert':
+                message = "Accident detected! Avoid this route.";
+                break;
+            case 'Nearest Location':
+                message = "Nearest safe location: 2 km ahead.";
+                break;
+            case 'Driver Communication':
+                message = "Driver communication active within 150 meters.";
+                break;
+        }
+
+        // Update top notification bar
+        topNotification.innerText = message;
+
+        // Browser notification
+        if(Notification.permission === "granted") {
+            new Notification(type, {
+                body: message,
+                icon: "https://cdn-icons-png.flaticon.com/512/252/252025.png"
+            });
+        }
+
+        addResult(`${type}: ${message}`);
+    }
+
+    // Automatic notifications every 30 seconds
+    function startNotifications() {
+        const types = ['Shortest Route', 'Weather Update', 'Ambulance Alert', 'Accident Alert', 'Nearest Location', 'Driver Communication'];
+        setInterval(() => {
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            sendNotification(randomType);
+        }, 30000); // every 30 seconds
+    }
+</script>
+
+</body>
+</html>
